@@ -13,21 +13,29 @@ class PlayersScreen extends StatefulWidget {
 
 class _PlayersScreenState extends State<PlayersScreen> {
   String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<GameProvider>(context);
-    final players = provider.searchPlayers(_searchQuery);
+    final players = provider.searchAllPlayers(_searchQuery);
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.all(12),
           child: TextField(
+            controller: _searchController,
             onChanged: (val) => setState(() => _searchQuery = val),
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              hintText: 'Search discovered players...',
+              hintText: 'Search players...',
               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
               filled: true,
               fillColor: const Color(0xFF1E3A5F),
@@ -36,6 +44,15 @@ class _PlayersScreenState extends State<PlayersScreen> {
                 borderSide: BorderSide.none,
               ),
               prefixIcon: const Icon(Icons.person_search, color: Color(0xFF4FC3F7)),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, color: Colors.white54),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
             ),
           ),
         ),
@@ -44,7 +61,9 @@ class _PlayersScreenState extends State<PlayersScreen> {
           child: Row(
             children: [
               Text(
-                '${players.length} discovered players',
+                _searchQuery.isEmpty
+                    ? '${players.length} players'
+                    : '${players.length} players found',
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12),
               ),
             ],
@@ -61,7 +80,7 @@ class _PlayersScreenState extends State<PlayersScreen> {
                           size: 64, color: Colors.white.withValues(alpha: 0.2)),
                       const SizedBox(height: 16),
                       Text(
-                        'No players discovered yet.\nVisit clubs to discover talents!',
+                        'No players found for "$_searchQuery"',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                       ),

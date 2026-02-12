@@ -414,6 +414,17 @@ class GameProvider extends ChangeNotifier {
         .toList();
   }
 
+  List<Player> searchAllPlayers(String query) {
+    if (query.isEmpty) return _players.toList();
+    final lower = query.toLowerCase();
+    return _players
+        .where((p) =>
+            p.name.toLowerCase().contains(lower) ||
+                p.nationality.toLowerCase().contains(lower) ||
+                p.positionString.toLowerCase().contains(lower))
+        .toList();
+  }
+
   Club getClubById(String id) => _clubs.firstWhere((c) => c.id == id);
 
   String _formatMoney(double amount) {
